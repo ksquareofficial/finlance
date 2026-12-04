@@ -1,0 +1,16 @@
+{
+  "installCommand": "npm --prefix client ci --include=dev",
+  "buildCommand": "npm --prefix client run build",
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://finlance.onrender.com/api/$1"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ],
+  "framework": "vite",
+  "outputDirectory": "client/dist"
+}
