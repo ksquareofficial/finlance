@@ -12,12 +12,12 @@
 }
 
 [data-theme='dark'] {
-  --bg: #000000;
-  --text: #e2e8f0;
-  --text-muted: #94a3b8;
-  --border: #1e293b;
-  --surface: #0a0a0a;
-  --input-bg: #050505;
+  --bg: #111a22;
+  --text: #eff6fa;
+  --text-muted: #a7bbc8;
+  --border: #334652;
+  --surface: #172631;
+  --input-bg: #101a23;
   color-scheme: dark;
 }
 
@@ -97,11 +97,102 @@ h3 { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spac
   font-size: 0.95rem;
 }
 
-.dashboard-grid {
+[data-theme='dark'] .app-container:has(.finlance-home) {
+  --primary: #9cebd4;
+}
+
+.finlance-home {
+  --home-button-ink: #fff;
+}
+
+[data-theme='dark'] .finlance-home {
+  --home-button-ink: #10251f;
+}
+
+.home-hero {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1.5rem;
-  margin-top: 2rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  padding: clamp(0.5rem, 3vw, 2.5rem) 0 3rem;
+}
+
+.home-hero h1 {
+  font-size: clamp(2.65rem, 5vw, 4.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.065em;
+  text-wrap: balance;
+}
+
+.home-hero h1 span,
+.home-tool > span {
+  color: var(--primary);
+}
+
+.home-hero p {
+  margin-top: 1.15rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+  max-width: 29rem;
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.home-primary { color: var(--home-button-ink); }
+
+.home-network {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: clamp(0.9rem, 2vw, 1.4rem);
+}
+
+.home-network figcaption,
+.home-network-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.home-network strong { color: var(--text); }
+.home-network figcaption { padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); }
+.home-network-summary { padding-top: 0.8rem; border-top: 1px solid var(--border); }
+.home-network svg { display: block; width: 100%; margin: 0.5rem 0; color: var(--primary); }
+
+.home-tools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.home-tool {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 1.4rem;
+  text-decoration: none;
+}
+
+.home-tool:hover { border-color: var(--primary); }
+.home-tool > span { margin-top: auto; padding-top: 0.4rem; font-size: 0.86rem; font-weight: 700; }
+
+.finlance-home :focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .home-hero, .home-tools { grid-template-columns: 1fr; }
+  .home-hero { padding-bottom: 2rem; }
 }
 
 /* Forms - THE SWISS TREATMENT */
@@ -606,7 +697,6 @@ main   { grid-row: 2; }
   main.container { padding-top: 2rem !important; padding-bottom: 2rem !important; }
 
   /* Home hero font */
-  .hero-h1 { font-size: clamp(2rem, 8vw, 3.5rem) !important; }
 }
 
 @media (min-width: 769px) {

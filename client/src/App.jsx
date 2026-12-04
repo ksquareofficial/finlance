@@ -57,7 +57,7 @@ function FaqAccordion() {
       <p>Quick answers on how the fraud network operates.</p>
       {FAQ_ITEMS.map((item, i) => (
         <div className="faq-item" key={i}>
-          <button className="faq-question" onClick={() => setOpen(open === i ? null : i)}>
+          <button className="faq-question" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>
             <span>{item.q}</span>
             <svg
               className={`faq-chevron${open === i ? ' open' : ''}`}
@@ -68,11 +68,74 @@ function FaqAccordion() {
               <polyline points="6 9 12 15 18 9" />
             </svg>
           </button>
-          <div className={`faq-answer${open === i ? ' open' : ''}`}>
+          <div className={`faq-answer${open === i ? ' open' : ''}`} aria-hidden={open !== i}>
             {item.a}
           </div>
         </div>
       ))}
+    </div>
+  );
+}
+
+const HOME_TOOLS = [
+  { href: '/ingest', title: 'Ingest & simulate', description: 'Submit a transfer or run a coordinated fraud scenario.', action: 'Open Ingest' },
+  { href: '/batch', title: 'Batch processing', description: 'Import a CSV ledger and score multiple transfers at once.', action: 'Open Batch' },
+  { href: '/audit', title: 'Lookup & Mint Audit', description: 'Look up a transaction or verify single and bulk Mint invoices.', action: 'Open Audit' },
+];
+
+function Home() {
+  const { user } = useAuth();
+  const reviewPath = ['verifier', 'dual'].includes(user?.role) ? '/risk-queue'
+    : user?.isMasterAdmin ? '/admin' : '/profile';
+
+  return (
+    <div className="finlance-home">
+      <header className="home-hero">
+        <div>
+          <h1>See where the <span>money goes.</span></h1>
+          <p>Trace suspicious transfers, understand what raised the risk, and review the evidence in one place.</p>
+          <div className="home-actions">
+            <Link className="btn home-primary" to={user ? reviewPath : '/login'}>
+              {user ? 'Open dashboard' : 'Sign in to investigate'}
+            </Link>
+            <Link className="btn btn-outline" to="/audit">Verify an invoice</Link>
+          </div>
+        </div>
+
+        <figure className="home-network">
+          <figcaption><strong>Transaction network</strong><span>Illustrative example</span></figcaption>
+          <svg viewBox="0 0 440 245" role="img" aria-label="Two accounts share a device and send ₹45,000 and ₹44,000 to the same merchant.">
+            <g fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M92 63 Q205 66 300 115 M92 181 Q205 178 300 127" />
+              <path d="M74 81 V163" strokeDasharray="4 6" />
+              <path d="m285 106 15 9-17 1m0 10 17 1-15 9" />
+              <circle cx="74" cy="63" r="18" />
+              <circle cx="74" cy="181" r="18" />
+              <circle cx="323" cy="121" r="23" />
+            </g>
+            <g fill="currentColor" fontSize="15">
+              <text x="74" y="34" textAnchor="middle">Account A</text>
+              <text x="74" y="221" textAnchor="middle">Account B</text>
+              <text x="323" y="166" textAnchor="middle">Merchant</text>
+              <text x="155" y="62">₹45,000</text>
+              <text x="155" y="197">₹44,000</text>
+              <text x="87" y="126">Shared device</text>
+            </g>
+          </svg>
+          <div className="home-network-summary"><strong>Shared device flagged</strong><span>2 transfers to one merchant</span></div>
+        </figure>
+      </header>
+
+      <div className="home-tools">
+        {HOME_TOOLS.map(({ href, title, description, action }) => (
+          <Link className="card home-tool" to={href} key={href}>
+            <h2>{title}</h2>
+            <p className="card-text">{description}</p>
+            <span>{action} <span aria-hidden="true">→</span></span>
+          </Link>
+        ))}
+      </div>
+      <FaqAccordion />
     </div>
   );
 }
@@ -85,47 +148,7 @@ function AppRoutes() {
       <main className="container" style={{ paddingTop: '3rem', paddingBottom: '3rem' }}>
         <Suspense fallback={<div style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-muted)' }}>Loading...</div>}>
         <Routes>
-          {/* Home */}
-          <Route path="/" element={
-            <div className="max-w-4xl mx-auto">
-              <header style={{ marginBottom: '4rem' }}>
-                <h1 className="hero-h1" style={{ fontSize: 'clamp(2rem, 8vw, 3.5rem)', fontWeight: 900, letterSpacing: '-0.05em' }}>
-                  Financial fraud detection, <span style={{ color: 'var(--primary)' }}>connected.</span>
-                </h1>
-                <p style={{ marginTop: '1.5rem', fontSize: '1.2rem', color: 'var(--text-muted)', maxWidth: '600px', lineHeight: '1.75' }}>
-                  FinLance analyzes live transaction graphs and account behavior to catch coordinated fraud before funds are lost.
-                </p>
-              </header>
-
-              <div className="dashboard-grid">
-                <div className="card">
-                  <h2 style={{ color: 'var(--primary)' }}>Ingest & Simulate</h2>
-                  <p className="card-text" style={{ marginTop: '0.75rem' }}>
-                    Submit manual transactions or trigger live coordinated attack scenarios.
-                  </p>
-                  <Link to="/ingest" className="btn" style={{ textDecoration: 'none', marginTop: '1.5rem', display: 'inline-flex' }}>Open Ingest</Link>
-                </div>
-
-                <div className="card">
-                  <h2 style={{ color: 'var(--primary)' }}>Lookup & Mint Audit</h2>
-                  <p className="card-text" style={{ marginTop: '0.75rem' }}>
-                    Inspect any transaction ID or verify single and bulk Mint invoices against the graph.
-                  </p>
-                  <Link to="/audit" className="btn" style={{ textDecoration: 'none', marginTop: '1.5rem', display: 'inline-flex' }}>Verify Now</Link>
-                </div>
-
-                <div className="card">
-                  <h2 style={{ color: 'var(--primary)' }}>Batch Processing</h2>
-                  <p className="card-text" style={{ marginTop: '0.75rem' }}>
-                    Import CSV transaction ledgers and score entire batches in one pass.
-                  </p>
-                  <Link to="/batch" className="btn" style={{ textDecoration: 'none', marginTop: '1.5rem', display: 'inline-flex' }}>Open Bulk Tool</Link>
-                </div>
-              </div>
-
-              <FaqAccordion />
-            </div>
-          } />
+          <Route path="/" element={<Home />} />
 
           {/* Auth Routes */}
           <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />

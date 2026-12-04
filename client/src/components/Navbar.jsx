@@ -7,14 +7,14 @@ export default function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
-  const [isDark, setIsDark] = useState(localStorage.getItem('theme') === 'dark');
+  const [isDark, setIsDark] = useState(() => localStorage.getItem('theme') !== 'light');
 
   useEffect(() => {
     if (isDark) {
       document.documentElement.setAttribute('data-theme', 'dark');
       localStorage.setItem('theme', 'dark');
     } else {
-      document.documentElement.removeAttribute('data-theme');
+      document.documentElement.setAttribute('data-theme', 'light');
       localStorage.setItem('theme', 'light');
     }
   }, [isDark]);
@@ -51,9 +51,10 @@ export default function Navbar() {
               onClick={() => setIsDark(!isDark)}
               className="nav-mode-label"
               aria-label="Toggle dark mode"
+              aria-pressed={isDark}
               style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '10px', fontWeight: 700, letterSpacing: '1px', cursor: 'pointer', padding: '10px', lineHeight: 1 }}
             >
-              {isDark ? 'LANCE MODE: ON' : 'LANCE MODE: OFF'}
+              {isDark ? 'DARK MODE' : 'LIGHT MODE'}
             </button>
 
             {user ? (
@@ -117,9 +118,11 @@ export default function Navbar() {
           <div style={{ marginTop: 'auto', borderTop: '1px solid var(--border)', paddingTop: '2rem' }}>
             <button
               onClick={() => { setIsDark(!isDark); toggleMenu(); }}
+              aria-label="Toggle dark mode"
+              aria-pressed={isDark}
               style={{ background: 'none', border: 'none', color: 'var(--primary)', fontSize: '12px', fontWeight: 900, letterSpacing: '1px' }}
             >
-              TOGGLE LANCE MODE
+              {isDark ? 'SWITCH TO LIGHT MODE' : 'SWITCH TO DARK MODE'}
             </button>
           </div>
         </div>
