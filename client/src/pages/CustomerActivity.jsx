@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import API_BASE from '../config';
 
@@ -50,7 +51,9 @@ export default function CustomerActivity() {
   const [error,setError] = useState('');
   const [sort,setSort] = useState('recent');
   const [filter,setFilter] = useState('All');
+  const [params] = useSearchParams();
   const [active,setActive] = useState('');
+  const requested = params.get('account');
   const allowed = user?.isMasterAdmin || (user?.adminVerified && ['dual','verifier'].includes(user.role));
   useEffect(() => {
     if (!allowed) return;
@@ -68,7 +71,8 @@ export default function CustomerActivity() {
   const visible = accounts.filter(a => filter === 'All' || status(latest(a)) === filter)
     .sort((a,b) => sort === 'recent' ? (latest(b)?.timestamp || '').localeCompare(latest(a)?.timestamp || '')
       : a[sort].localeCompare(b[sort]));
-  const current = visible.find(a => a.username === active) || visible[0];
+  const current = visible.find(a => a.username === active) || visible.find(a => a.accountId === requested) || visible[0];
+  if (requested && !accounts.some(a => a.accountId === requested)) return <p>No customer profile is linked to this account. <a href="/users">View users</a></p>;
   return <div style={{display:'grid',gap:'1rem'}}>
     <h1>Users</h1>
     <label>Sort users<select value={sort} onChange={e => setSort(e.target.value)}>

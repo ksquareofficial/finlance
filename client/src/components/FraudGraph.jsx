@@ -7,7 +7,7 @@ const FLAGGED_COLOR = '#ff8795';
 const RISKY_EDGE_COLOR = '#f87586';
 const EDGE_COLOR = '#88a0b4';
 
-export default function FraudGraph({ nodes = [], edges = [] }) {
+export default function FraudGraph({ nodes = [], edges = [], highlightedId }) {
   const containerRef = useRef(null);
   const [selectedNode, setSelectedNode] = useState(null);
 
@@ -26,6 +26,7 @@ export default function FraudGraph({ nodes = [], edges = [] }) {
           label: `Rs.${Number(e.amount || 0).toLocaleString('en-IN')}`,
           risky: e.risky ? 'yes' : 'no',
           riskScore: e.riskScore,
+          highlighted: e.id === highlightedId ? 'yes' : 'no',
         },
       })),
     ];
@@ -93,6 +94,10 @@ export default function FraudGraph({ nodes = [], edges = [] }) {
           },
         },
         {
+          selector: 'edge[highlighted = "yes"]',
+          style: { width: 4, 'line-color': '#f3d796', 'target-arrow-color': '#f3d796' },
+        },
+        {
           selector: 'edge:selected',
           style: {
             label: 'data(label)',
@@ -125,7 +130,7 @@ export default function FraudGraph({ nodes = [], edges = [] }) {
     });
 
     return () => cy.destroy();
-  }, [nodes, edges]);
+  }, [nodes, edges, highlightedId]);
 
   const connectedEdges = selectedNode
     ? edges.filter((e) => e.source === selectedNode.id || e.target === selectedNode.id)

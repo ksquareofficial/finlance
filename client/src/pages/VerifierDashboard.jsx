@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import FraudPanel from '../components/FraudPanel';
 import FraudGraph from '../components/FraudGraph';
+import { CaseTrace, FraudReplay } from '../components/CaseInvestigation';
 import { saveSnapshot, loadSnapshot } from '../utils/offlineCache';
 import API_BASE from '../config';
 
@@ -139,6 +140,7 @@ export default function VerifierDashboard() {
 
 
   const [filter, setFilter] = useState('all');
+  const [trace, setTrace] = useState(null);
   const [activeTab, setActiveTab] = useState('queue');
 
   const fetchQueue = useCallback(async () => {
@@ -279,10 +281,11 @@ export default function VerifierDashboard() {
         {[
           { id: 'queue', label: 'Anomalies Queue', icon: <AlertTriangle size={14} /> },
           { id: 'graph', label: 'Fraud Map', icon: <Ghost size={14} />, badge: graphData?.nodes?.length || null },
+          { id: 'replay', label: 'Fraud Replay', icon: <Calendar size={14} /> },
           { id: 'ghost', label: 'Fraud Rings', icon: <Ghost size={14} />, badge: ghostData?.clusters?.length || null },
           { id: 'express', label: 'Express Approval', icon: <Zap size={14} />, badge: expressData?.total || null, badgeColor: '#22c55e' },
         ].map(tab => (
-          <button key={tab.id} onClick={() => setActiveTab(tab.id)} style={{
+          <button key={tab.id} onClick={() => { setTrace(null); setActiveTab(tab.id); }} style={{
             display: 'flex', alignItems: 'center', gap: '0.4rem',
             padding: '0.6rem 1rem', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.04em',
             textTransform: 'uppercase', background: 'none', border: 'none', cursor: 'pointer',
@@ -437,6 +440,7 @@ export default function VerifierDashboard() {
                   </div>
 
                   {/* Fraud Intelligence Panel - reused as-is */}
+                  <button className="btn" onClick={() => { setTrace(selected); setActiveTab('graph'); }}>Trace transfers</button>
                   <FraudPanel fraud={{ score: selected.integrityScore, grade: selected.grade, flags: selected.flags }} />
 
                   {/* Action panel */}
@@ -524,7 +528,9 @@ export default function VerifierDashboard() {
       )}
 
       {/* ── Fraud Rings Tab ── */}
-      {activeTab === 'graph' && (
+      {activeTab === 'replay' && <FraudReplay />}
+      {activeTab === 'graph' && trace && <CaseTrace graph={graphData} alert={trace} onClose={() => setTrace(null)} />}
+      {activeTab === 'graph' && !trace && (
         <FraudGraph nodes={graphData.nodes} edges={graphData.edges} />
       )}
 

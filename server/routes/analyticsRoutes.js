@@ -11,6 +11,11 @@ const { verifyToken, requireAdmin, requireRole } = require('../utils/authMiddlew
 
 router.use(verifyToken);
 
+router.get('/replay', requireRole(['verifier', 'dual']), async (req, res) => {
+    const { replayScenario } = require('../replay');
+    res.json(await replayScenario());
+});
+
 router.get('/customer-activity', requireRole(['verifier', 'dual']), async (req, res) => {
     res.set('Cache-Control', 'private, no-store');
     const db = getDB();
@@ -315,6 +320,7 @@ router.get('/graph', requireRole(['verifier', 'dual']), async (req, res) => {
                 }
                 edges.push({
                     id: tx.txId || String(tx._id),
+                    timestamp: tx.timestamp || tx.createdAt,
                     source: tx.fromAccount,
                     target: tx.toAccount,
                     amount: tx.amount,

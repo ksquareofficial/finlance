@@ -25,3 +25,4 @@ All updates, modifications, and commits pushed to `github.com/ksquareofficial/fi
 | 19 | 2026-12-05 | 03:53 IST | Space out connected entities in the Fraud Map and refine node, transfer, selection, and legend styling. | Updated: `client/src/components/FraudGraph.jsx`, `changelog.md` | This commit |
 | 20 | 2026-12-05 | 04:02 IST | Add two sample customer accounts, scored transfers and a restricted Users activity dashboard. | Client and server | This commit |
 | 21 | 2026-12-05 | 05:03 IST | Correct audit transaction and invoice results, score guidance, Mint error handling and bulk input validation. | VerificationPage.jsx, changelog.md | This commit |
+| 22 | 2026-12-05 | 05:25 IST | Add queue-to-map case timelines and a labeled, stepwise fraud replay with measured alert metrics. | Client and server | This commit |
