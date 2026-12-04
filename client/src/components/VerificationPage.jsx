@@ -100,17 +100,16 @@ function RecordGrid({ rec, history }) {
       <VerificationHistoryBanner history={history} />
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem 1.5rem' }}>
         {[
-          ['Patient Name', rec.patientName],
-          ['Reg Number', rec.registerNumber],
-          ['Date of Birth', rec.dob],
-          ['Gender', rec.gender],
-          ['Blood Group', rec.bloodGroup],
-          ['Record Type', rec.recordType],
-          ['Consulting Doctor', rec.doctorName],
-          ['Date of Issuance', rec.issueDate],
-          ['Diagnosis / Observation', rec.diagnosis],
-        ].filter(([, v]) => v).map(([label, val]) => (
-          <div key={label} style={label === 'Diagnosis / Observation' ? { gridColumn: '1 / -1' } : {}}>
+          ['Transaction ID', rec.txId],
+          ['From account', rec.fromAccount],
+          ['To account', rec.toAccount],
+          ['Amount', rec.amount != null ? '₹' + Number(rec.amount).toLocaleString('en-IN') : null],
+          ['Channel', rec.channel],
+          ['Merchant category', rec.merchantCategory],
+          ['Transaction time', rec.timestamp && new Date(rec.timestamp).toLocaleString()],
+          ['Fingerprint', rec.fileHash || rec.txHash || rec.dataHash],
+        ].filter(([, value]) => value).map(([label, val]) => (
+          <div key={label} style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
             <p style={labelSt}>{label}</p>
             <p style={valSt}>{val}</p>
           </div>
@@ -229,7 +228,7 @@ export default function VerificationPage() {
   };
 
   const handleBasicFileUpload = async (f) => {
-    setBasicFile(f); setError(null);
+    setBasicFile(f); setHashInput(''); setRecord(null); setError(null);
     try {
       const canvas = await renderFileToCanvas(f);
       const ctx = canvas.getContext('2d');
@@ -261,7 +260,7 @@ export default function VerificationPage() {
       const res = await fetch(`${API_BASE}/api/verify-record`, {
         method: 'POST',
         headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({ dataHash: hashInput }),
+        body: JSON.stringify({ dataHash: extractHash(hashInput.trim()) }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Record not found.');
@@ -288,12 +287,15 @@ export default function VerificationPage() {
         method: 'POST', headers: getAuthHeaders(), body,
       });
       const data = await res.json();
-      s1pass = res.ok && (data.verified !== false);
+      if (!res.ok && res.status !== 404) throw new Error(data.error || 'Invoice verification service unavailable.');
+      s1pass = res.ok && data.verified === true;
       s1rec = data.record || null;
       s1fraud = data.fraud || null;
       s1history = data.verificationHistory || null;
     } catch (err) {
-      console.warn('Mint stage 1 verification failed:', err);
+      setMintStages(null);
+      setError(err.message);
+      return;
     }
 
     setMintStages({ s1: s1pass ? 'pass' : 'fail', s1rec, s1fraud, s1history, s2: 'running', s2rec: null, s2hash: null });
@@ -312,8 +314,8 @@ export default function VerificationPage() {
         });
         const data = await res.json();
         s2rec = data.record || null;
-        s2status = res.ok ? 'pass' : 'fail';
-      } catch { s2status = 'fail'; }
+        s2status = res.ok ? 'pass' : res.status === 404 ? 'fail' : 'unavailable';
+      } catch { s2status = 'unavailable'; }
     }
 
     setMintStages({ s1: s1pass ? 'pass' : 'fail', s1rec, s1fraud, s1history, s2: s2status, s2rec, s2hash });
@@ -355,8 +357,9 @@ export default function VerificationPage() {
     idle: 'Waiting for Stage 1 to complete…',
     running: 'Scanning document for an embedded FinLance QR code…',
     pass: s1passed
-      ? 'QR code also detected - consistent with the Stage 1 result. No further action needed.'
+      ? 'The QR code references a registered transaction. Compare its ID with the invoice details below.'
       : 'QR code detected and links to a valid record. Since the hash check failed, treat this as a reference only.',
+    unavailable: 'The transaction lookup could not be completed. Try again.',
     fail: 'A QR code was detected but the hash it encodes is not registered in the system.',
     'no-qr': 'No QR code found in this document.',
   })[s] || '';
@@ -393,13 +396,13 @@ export default function VerificationPage() {
       </Link>
 
       <header>
-        <h1>Verify Authenticity</h1>
-        <p style={{ color: 'var(--text-muted)' }}>Confirm the integrity of records using FinLance Dual-Layer technology.</p>
+        <h1>Transaction & Invoice Audit</h1>
+        <p style={{ color: 'var(--text-muted)' }}>Look up a transaction or compare an invoice with the Mint registry.</p>
       </header>
 
       <div className="card">
         <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '1.75rem', flexWrap: 'wrap' }}>
-          {[['basic', 'Basic (QR / Hash)'], ['mint', 'Mint (Single File)'], ['bulk', 'Bulk Mint']].map(([m, label]) => (
+          {[['basic', 'Transaction lookup'], ['mint', 'Mint (Single File)'], ['bulk', 'Bulk Mint']].map(([m, label]) => (
             <button key={m} className={`btn${mode === m ? '' : ' btn-outline'}`} style={{ flex: 1 }} onClick={() => switchMode(m)}>
               {label}
             </button>
@@ -410,10 +413,10 @@ export default function VerificationPage() {
           <form onSubmit={handleBasicVerify} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             <div className="info-toast">
               <Info size={16} style={{ flexShrink: 0, marginTop: 1 }} />
-              <span>Only QR codes generated by FinLance are valid. Third-party QR codes will not match any record.</span>
+              <span>Enter a transaction ID or hash, or scan a QR code containing either identifier.</span>
             </div>
             <div style={{ display: 'flex', gap: '0.75rem' }}>
-              <input type="text" style={{ flex: 1 }} placeholder="Paste Record Hash or scan QR code"
+              <input type="text" style={{ flex: 1 }} placeholder="Enter transaction ID or hash"
                 value={hashInput} onChange={e => setHashInput(e.target.value)} />
               <button type="button" className="btn btn-outline"
                 onClick={scanning ? () => scannerRef.current?.stop().then(() => setScanning(false)) : startScanner}>
@@ -441,7 +444,7 @@ export default function VerificationPage() {
         {mode === 'mint' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-              Upload the document to verify. Stage 1 checks if the file hash matches a Mint record. Stage 2 scans for an embedded QR code as a fallback.
+              Upload the document to verify. Stage 1 checks if the file hash matches a Mint record. Stage 2 looks up any transaction referenced by an embedded QR code.
             </p>
             <FileLabel
               id="mint-verify-file" file={file} accept="image/*,.pdf"
@@ -464,7 +467,13 @@ export default function VerificationPage() {
               id="bulk-verify-files" file={bulkFiles.length ? bulkFiles : null} accept="image/*,.pdf"
               placeholder="Click to select files (up to 20)"
               onClear={clearFile('bulk-verify-files', setBulkFiles.bind(null, []))}
-              onChange={e => setBulkFiles(Array.from(e.target.files))}
+              onChange={e => {
+                const files = Array.from(e.target.files);
+                setBulkResults(null);
+                setError(files.length > 20 ? 'Select up to 20 invoices per batch.' : null);
+                setBulkFiles(files.length > 20 ? [] : files);
+                if (files.length > 20) e.target.value = '';
+              }}
               multiple
             />
             {bulkFiles.length > 0 && (
@@ -483,32 +492,11 @@ export default function VerificationPage() {
       <div className="card" style={{ padding: '1.5rem', marginTop: '1.5rem', marginBottom: '1.5rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
           <Shield size={20} color="var(--primary)" />
-          <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800 }}>Understanding the FinLance Trust Score</h3>
+          <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800 }}>Understanding the Integrity Index</h3>
         </div>
         <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: 1.5, marginBottom: '1rem' }}>
-          Every verified record is assigned an Integrity Score from 0 to 100. This score indicates the overall reliability and trustworthiness of the document based on automated network checks.
+          The Integrity Index summarizes transaction risk on a scale from 0 to 100. Lower scores indicate stronger risk signals, including unusual amounts, unfamiliar devices and suspicious transfer chains. A matching invoice fingerprint confirms a registry match. Its linked transaction can still carry risk flags.
         </p>
-        <div style={{ display: 'grid', gap: '0.75rem' }}>
-          <div style={{ padding: '0.75rem', background: 'var(--surface)', borderRadius: 8, border: '1px solid var(--border)' }}>
-            <p style={{ fontSize: '0.8rem', fontWeight: 700, margin: 0, color: 'var(--text)' }}>Starting Score: 100</p>
-            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: 0, marginTop: '0.2rem' }}>All records begin with a perfect score if the cryptographic hash matches the original document.</p>
-          </div>
-
-          <div style={{ padding: '0.75rem', background: 'var(--surface)', borderRadius: 8, border: '1px solid var(--border)' }}>
-            <p style={{ fontSize: '0.8rem', fontWeight: 700, margin: 0, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-              <AlertTriangle size={14} color="#f59e0b" /> Score Deductions
-            </p>
-            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: 0, marginTop: '0.3rem', lineHeight: 1.5 }}>
-              Points are deducted when potential anomalies are detected:
-            </p>
-            <ul style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: 0, marginTop: '0.4rem', paddingLeft: '1.2rem', lineHeight: 1.6 }}>
-              <li><strong>Duplicate Records:</strong> Same patient with multiple similar records on the same day (-40 points).</li>
-              <li><strong>Provider Risk:</strong> Record issued by a provider with a history of anomalies (-10 to -30 points).</li>
-              <li><strong>Billing Anomalies:</strong> Costs significantly higher than the standard baseline for the procedure (-15 points).</li>
-              <li><strong>Incompatible Combinations:</strong> Procedures that logically conflict with each other (-25 points).</li>
-            </ul>
-          </div>
-        </div>
       </div>
 
       {/* Generic error (Basic / Bulk) */}
@@ -582,7 +570,7 @@ export default function VerificationPage() {
               {mintStages.s2 === 'no-qr' && <Info size={18} color="var(--text-muted)" />}
               <span style={{ fontWeight: 700, fontSize: '0.85rem' }}>
                 Stage 2 - QR Code Detection:&nbsp;
-                {{ pass: 'QR FOUND', fail: 'QR INVALID', 'no-qr': 'NO QR DETECTED' }[mintStages.s2]}
+                {{ pass: 'QR FOUND', fail: 'QR INVALID', unavailable: 'LOOKUP UNAVAILABLE', 'no-qr': 'NO QR DETECTED' }[mintStages.s2]}
               </span>
             </div>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
@@ -622,7 +610,7 @@ export default function VerificationPage() {
                 {r.verified ? <CheckCircle size={18} color="#22c55e" style={{ flexShrink: 0 }} /> : <AlertCircle size={18} color="#ef4444" style={{ flexShrink: 0 }} />}
                 <span style={{ fontSize: '0.85rem', fontWeight: 600, flex: 1, wordBreak: 'break-all' }}>{r.filename}</span>
                 {r.verified && r.record && (
-                  <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{r.record.patientName} · {r.record.registerNumber}</span>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{r.record.txId || r.record.fileHash}</span>
                 )}
                 <span style={{ fontSize: '0.7rem', fontWeight: 800, color: r.verified ? '#22c55e' : '#ef4444' }}>
                   {r.verified ? 'AUTHENTIC' : 'NOT FOUND'}
