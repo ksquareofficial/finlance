@@ -169,6 +169,7 @@ async function ingestSingleTransaction(txPayload, username, db) {
         dataHash: txHash,
         mode: 'transaction',
         riskScore: fraud.score,
+        riskReasons: fraud.flags.map(flag => flag.message),
         grade: fraud.grade,
         route: fraud.route,
         approvalStatus: fraud.route === 'INVESTIGATOR_QUEUE' ? 'pending' : 'accepted',
@@ -409,11 +410,38 @@ async function seedMasterAdmin() {
     }
 }
 
+async function seedCustomerActivity(db) {
+    const customers = [
+        { username: 'demo_meera', fullName: 'Meera Rao', accountId: 'DEMO-MEERA', amounts: [420, 460, 400, 450, 5200] },
+        { username: 'demo_arjun', fullName: 'Arjun Das', accountId: 'DEMO-ARJUN', amounts: [900, 950, 12400, 875, 910] },
+    ];
+    for (const { amounts, ...identity } of customers) {
+        let user = await db.collection('users').findOne({ username: identity.username });
+        if (!user) {
+            user = { ...identity, role: 'customer', demo: true, doj: new Date().toISOString(),
+                passwordHash: await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10) };
+            await db.collection('users').insertOne(user);
+        }
+        if (!user.demo || user.accountId !== identity.accountId) continue;
+        for (const [index, amount] of amounts.entries()) {
+            const date = new Date(user.doj);
+            date.setUTCDate(date.getUTCDate() - amounts.length + index);
+            date.setUTCHours(12, 0, 0, 0);
+            await ingestSingleTransaction({
+                txId: user.accountId + '-' + (index + 1), fromAccount: user.accountId,
+                toAccount: user.accountId + '-SHOP', amount, channel: 'UPI', timestamp: date.toISOString(),
+                deviceId: user.accountId + (amount > 5000 ? '-NEW' : '-PHONE'),
+            }, user.username, db);
+        }
+    }
+}
+
 app.listen(PORT, async () => {
     console.log(`FinLance server active on port ${PORT}`);
     try {
         await connectToDB();
         await seedMasterAdmin();
+        await seedCustomerActivity(getDB());
     } catch (e) {
         console.error('Initial DB connection failed:', e.message);
     }

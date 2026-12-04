@@ -23,3 +23,4 @@ All updates, modifications, and commits pushed to `github.com/ksquareofficial/fi
 | 17 | 2026-12-05 | 03:45 IST | Configure Vercel to install locked client dependencies including Vite, then run the client build script. | Updated: `client/vercel.json`, `changelog.md` | This commit |
 | 18 | 2026-12-05 | 03:48 IST | Configure Vercel builds from the repository root to install and build the client and publish its dist directory. | Added: `vercel.json`. Updated: `changelog.md` | This commit |
 | 19 | 2026-12-05 | 03:53 IST | Space out connected entities in the Fraud Map and refine node, transfer, selection, and legend styling. | Updated: `client/src/components/FraudGraph.jsx`, `changelog.md` | This commit |
+| 20 | 2026-12-05 | 04:02 IST | Add two sample customer accounts, scored transfers and a restricted Users activity dashboard. | Client and server | This commit |

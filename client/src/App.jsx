@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Link, Navigate } from 'react-ro
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
 
+const CustomerActivity = lazy(() => import('./pages/CustomerActivity'));
 const VerificationPage = lazy(() => import('./components/VerificationPage'));
 const CreateRecord = lazy(() => import('./components/CreateRecord'));
 const BulkUpload = lazy(() => import('./components/BulkUpload'));
@@ -163,6 +164,7 @@ function AppRoutes() {
           <Route path="/audit/:hash" element={<VerificationPage />} />
           <Route path="/batch" element={<BulkUpload />} />
           <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/users" element={<CustomerActivity />} />
           <Route path="/risk-queue" element={<VerifierDashboard />} />
 
           {/* Redirects */}

@@ -11,6 +11,26 @@ const { verifyToken, requireAdmin, requireRole } = require('../utils/authMiddlew
 
 router.use(verifyToken);
 
+router.get('/customer-activity', requireRole(['verifier', 'dual']), async (req, res) => {
+    res.set('Cache-Control', 'private, no-store');
+    const db = getDB();
+    if (!req.user.isMasterAdmin) {
+        const reviewer = await db.collection('users').findOne({ username: req.user.username });
+        if (!reviewer?.adminVerified || !['verifier', 'dual'].includes(reviewer.role)) {
+            return res.status(403).json({ error: 'An approved auditor account is required.' });
+        }
+    }
+    const customers = await db.collection('users').find({ role: 'customer' }).toArray();
+    const accounts = await Promise.all(customers.map(async ({ username, fullName, accountId, demo }) => {
+        const rows = accountId ? await db.collection('transactions').find({ fromAccount: accountId })
+            .sort({ timestamp: -1 }).limit(30).toArray() : [];
+        const transactions = rows.reverse().map(({ txId, timestamp, amount, riskScore, riskReasons }) =>
+            ({ txId, timestamp, amount, score: riskScore ?? null, reasons: riskReasons || [] }));
+        return { username, fullName, accountId, demo, transactions };
+    }));
+    res.json({ accounts });
+});
+
 // GET /api/analytics/provider-risk (Master Admin Only)
 router.get('/provider-risk', requireAdmin, async (req, res) => {
     try {

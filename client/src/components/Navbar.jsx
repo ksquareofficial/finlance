@@ -29,6 +29,7 @@ export default function Navbar() {
               <Link to="/ingest" className="nav-link" style={{ ...navLinkStyle, color: location.pathname === '/ingest' ? 'var(--primary)' : 'var(--text)' }}>INGEST</Link>
               <Link to="/batch" className="nav-link" style={{ ...navLinkStyle, color: location.pathname === '/batch' ? 'var(--primary)' : 'var(--text)' }}>BATCH</Link>
               <Link to="/audit" className="nav-link" style={{ ...navLinkStyle, color: location.pathname === '/audit' ? 'var(--primary)' : 'var(--text)' }}>AUDIT</Link>
+              {(user?.isMasterAdmin || (user?.adminVerified && ['verifier', 'dual'].includes(user.role))) && <Link className="nav-link" style={navLinkStyle} to="/users">USERS</Link>}
               {user && (user.isMasterAdmin || ['verifier', 'dual'].includes(user.role)) && (
                 <Link to="/risk-queue" className="nav-link" style={{ ...navLinkStyle, color: location.pathname === '/risk-queue' ? 'var(--primary)' : 'var(--text)' }}>RISK QUEUE</Link>
               )}
@@ -74,6 +75,7 @@ export default function Navbar() {
           <Link to="/ingest" onClick={toggleMenu} className="nav-link" style={{ fontSize: '1.25rem', fontWeight: 700, color: location.pathname === '/ingest' ? 'var(--primary)' : 'var(--text)' }}>INGEST</Link>
           <Link to="/batch" onClick={toggleMenu} className="nav-link" style={{ fontSize: '1.25rem', fontWeight: 700, color: location.pathname === '/batch' ? 'var(--primary)' : 'var(--text)' }}>BATCH</Link>
           <Link to="/audit" onClick={toggleMenu} className="nav-link" style={{ fontSize: '1.25rem', fontWeight: 700, color: location.pathname === '/audit' ? 'var(--primary)' : 'var(--text)' }}>AUDIT</Link>
+          {(user?.isMasterAdmin || (user?.adminVerified && ['verifier', 'dual'].includes(user.role))) && <Link className="nav-link" onClick={toggleMenu} to="/users">USERS</Link>}
           {user && ['verifier', 'dual'].includes(user.role) && (
             <Link to="/risk-queue" onClick={toggleMenu} className="nav-link" style={{ fontSize: '1.25rem', fontWeight: 700, color: location.pathname === '/risk-queue' ? 'var(--primary)' : 'var(--text)' }}>RISK QUEUE</Link>
           )}
