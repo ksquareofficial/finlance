@@ -370,8 +370,8 @@ export default function VerifierDashboard() {
                     key={String(rec._id)}
                     onClick={() => selectRecord(rec)}
                     style={{
-                      width: '100%', textAlign: 'left', background: isActive ? 'rgba(37,99,235,0.06)' : 'var(--surface)',
-                      border: `1px solid ${isActive ? 'rgba(37,99,235,0.3)' : 'var(--border)'}`,
+                      width: '100%', textAlign: 'left', background: isActive ? 'rgba(var(--primary-rgb), 0.06)' : 'var(--surface)',
+                      border: `1px solid ${isActive ? 'rgba(var(--primary-rgb), 0.3)' : 'var(--border)'}`,
                       borderRadius: 8, padding: '0.875rem 1rem', cursor: 'pointer',
                       display: 'flex', alignItems: 'center', gap: '0.75rem', transition: 'border-color 0.15s',
                     }}

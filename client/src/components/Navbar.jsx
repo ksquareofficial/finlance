@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
@@ -7,17 +7,6 @@ export default function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
-  const [isDark, setIsDark] = useState(() => localStorage.getItem('theme') !== 'light');
-
-  useEffect(() => {
-    if (isDark) {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      document.documentElement.setAttribute('data-theme', 'light');
-      localStorage.setItem('theme', 'light');
-    }
-  }, [isDark]);
 
   const handleLogout = () => {
     logout();
@@ -47,16 +36,6 @@ export default function Navbar() {
           </div>
 
           <div className="nav-right" style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
-            <button
-              onClick={() => setIsDark(!isDark)}
-              className="nav-mode-label"
-              aria-label="Toggle dark mode"
-              aria-pressed={isDark}
-              style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '10px', fontWeight: 700, letterSpacing: '1px', cursor: 'pointer', padding: '10px', lineHeight: 1 }}
-            >
-              {isDark ? 'DARK MODE' : 'LIGHT MODE'}
-            </button>
-
             {user ? (
               <>
                 <Link to={user.isMasterAdmin ? "/admin" : "/profile"} className="nav-link nav-username desktop-links" style={{ ...navLinkStyle, lineHeight: 1 }}>
@@ -115,16 +94,6 @@ export default function Navbar() {
             </>
           )}
 
-          <div style={{ marginTop: 'auto', borderTop: '1px solid var(--border)', paddingTop: '2rem' }}>
-            <button
-              onClick={() => { setIsDark(!isDark); toggleMenu(); }}
-              aria-label="Toggle dark mode"
-              aria-pressed={isDark}
-              style={{ background: 'none', border: 'none', color: 'var(--primary)', fontSize: '12px', fontWeight: 900, letterSpacing: '1px' }}
-            >
-              {isDark ? 'SWITCH TO LIGHT MODE' : 'SWITCH TO DARK MODE'}
-            </button>
-          </div>
         </div>
       )}
     </nav>

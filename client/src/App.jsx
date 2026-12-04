@@ -95,7 +95,7 @@ function Home() {
           <h1>See where the <span>money goes.</span></h1>
           <p>Trace suspicious transfers, understand what raised the risk, and review the evidence in one place.</p>
           <div className="home-actions">
-            <Link className="btn home-primary" to={user ? reviewPath : '/login'}>
+            <Link className="btn" to={user ? reviewPath : '/login'}>
               {user ? 'Open dashboard' : 'Sign in to investigate'}
             </Link>
             <Link className="btn btn-outline" to="/audit">Verify an invoice</Link>

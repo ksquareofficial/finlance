@@ -15,8 +15,8 @@ export default function AuthGate() {
       {/* Icon */}
       <div style={{
         width: '72px', height: '72px', borderRadius: '50%',
-        background: 'rgba(37,99,235,0.08)',
-        border: '1px solid rgba(37,99,235,0.2)',
+        background: 'rgba(var(--primary-rgb), 0.08)',
+        border: '1px solid rgba(var(--primary-rgb), 0.2)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         marginBottom: '2rem',
       }}>

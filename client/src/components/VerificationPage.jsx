@@ -86,7 +86,7 @@ function RecordGrid({ rec, history }) {
         <div style={{
           display: 'flex', alignItems: 'flex-start', gap: '0.6rem',
           padding: '0.65rem 0.875rem', borderRadius: 7, marginBottom: '1rem',
-          background: 'rgba(37,99,235,0.06)', border: '1px solid rgba(37,99,235,0.15)',
+          background: 'rgba(var(--primary-rgb), 0.06)', border: '1px solid rgba(var(--primary-rgb), 0.15)',
           borderLeft: '3px solid var(--primary)',
         }}>
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -568,10 +568,10 @@ export default function VerificationPage() {
           <div style={{
             padding: '1rem', borderRadius: 8,
             background: mintStages.s1 === 'pass' && mintStages.s2 === 'pass'
-              ? 'rgba(37,99,235,0.06)'
+              ? 'rgba(var(--primary-rgb), 0.06)'
               : mintStages.s2 === 'pass' ? 'rgba(250,204,21,0.07)'
                 : mintStages.s2 === 'no-qr' ? 'rgba(255,255,255,0.03)' : 'rgba(239,68,68,0.07)',
-            border: `1px solid ${mintStages.s1 === 'pass' && mintStages.s2 === 'pass' ? 'rgba(37,99,235,0.25)'
+            border: `1px solid ${mintStages.s1 === 'pass' && mintStages.s2 === 'pass' ? 'rgba(var(--primary-rgb), 0.25)'
               : mintStages.s2 === 'pass' ? 'rgba(250,204,21,0.3)'
                 : mintStages.s2 === 'no-qr' ? 'var(--border)' : 'rgba(239,68,68,0.25)'}`,
           }}>

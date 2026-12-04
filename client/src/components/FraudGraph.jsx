@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import cytoscape from 'cytoscape';
 
+const ACCOUNT_COLOR = '#9cebd4';
+
 export default function FraudGraph({ nodes = [], edges = [] }) {
   const containerRef = useRef(null);
   const [selectedNode, setSelectedNode] = useState(null);
@@ -31,12 +33,12 @@ export default function FraudGraph({ nodes = [], edges = [] }) {
         {
           selector: 'node',
           style: {
-            'background-color': '#2563eb',
+            'background-color': ACCOUNT_COLOR,
             'border-width': 2,
-            'border-color': '#60a5fa',
+            'border-color': '#4eaa92',
             label: 'data(label)',
             color: '#f8fafc',
-            'text-background-color': '#0f172a',
+            'text-background-color': '#111a22',
             'text-background-opacity': 0.9,
             'text-background-padding': '3px',
             'text-background-shape': 'roundrectangle',
@@ -88,7 +90,7 @@ export default function FraudGraph({ nodes = [], edges = [] }) {
             label: 'data(label)',
             'font-size': '9px',
             color: '#f8fafc',
-            'text-background-color': '#0f172a',
+            'text-background-color': '#111a22',
             'text-background-opacity': 0.9,
             'text-background-padding': '3px',
           },
@@ -133,7 +135,7 @@ export default function FraudGraph({ nodes = [], edges = [] }) {
           {nodes.length} entities - {edges.length} transfers (click any node to inspect)
         </span>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><span style={{ width: 9, height: 9, borderRadius: 99, background: '#2563eb', display: 'inline-block' }} /> Account</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><span style={{ width: 9, height: 9, borderRadius: 99, background: ACCOUNT_COLOR, display: 'inline-block' }} /> Account</span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><span style={{ width: 9, height: 9, borderRadius: 2, background: '#7c3aed', display: 'inline-block' }} /> Merchant</span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><span style={{ width: 9, height: 9, borderRadius: 99, background: '#ef4444', display: 'inline-block' }} /> Flagged Entity</span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><span style={{ width: 14, height: 2, background: '#ef4444', display: 'inline-block' }} /> Risky Transfer</span>

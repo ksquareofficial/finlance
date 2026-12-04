@@ -1,17 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
 
 :root {
-  --primary: #2563eb;
-  --bg: #ffffff;
-  --text: #0f172a;
-  --text-muted: #64748b;
-  --border: #e2e8f0;
-  --surface: #f8fafc;
-  --input-bg: #ffffff;
+  --primary-rgb: 156, 235, 212;
+  --primary: rgb(var(--primary-rgb));
+  --primary-ink: #10251f;
   --radius: 8px;
-}
-
-[data-theme='dark'] {
   --bg: #111a22;
   --text: #eff6fa;
   --text-muted: #a7bbc8;
@@ -97,18 +90,6 @@ h3 { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spac
   font-size: 0.95rem;
 }
 
-[data-theme='dark'] .app-container:has(.finlance-home) {
-  --primary: #9cebd4;
-}
-
-.finlance-home {
-  --home-button-ink: #fff;
-}
-
-[data-theme='dark'] .finlance-home {
-  --home-button-ink: #10251f;
-}
-
 .home-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -142,8 +123,6 @@ h3 { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spac
   gap: 0.75rem;
   margin-top: 1.5rem;
 }
-
-.home-primary { color: var(--home-button-ink); }
 
 .home-network {
   background: var(--surface);
@@ -291,7 +270,7 @@ label {
   justify-content: center;
   padding: 0.875rem 1.5rem;
   background: var(--primary);
-  color: white;
+  color: var(--primary-ink);
   border-radius: var(--radius);
   font-weight: 700;
   font-size: 0.85rem;
@@ -325,7 +304,7 @@ label {
   width: 100%;
 }
 .file-upload-label:hover {
-  background: rgba(37, 99, 235, 0.06);
+  background: rgba(var(--primary-rgb), 0.06);
   color: var(--primary);
 }
 .file-upload-label.has-file {
@@ -420,7 +399,7 @@ label {
 }
 .stage-badge.pass { background: rgba(34,197,94,0.15); color: #22c55e; }
 .stage-badge.fail { background: rgba(239,68,68,0.15); color: #ef4444; }
-.stage-badge.running { background: rgba(37,99,235,0.2); color: var(--primary); }
+.stage-badge.running { background: rgba(var(--primary-rgb), 0.2); color: var(--primary); }
 .stage-badge.idle { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.3); }
 .stage-badge.no-qr { background: rgba(250,204,21,0.15); color: #facc15; }
 
@@ -429,8 +408,8 @@ label {
   align-items: flex-start;
   gap: 0.75rem;
   padding: 0.875rem 1rem;
-  background: rgba(37, 99, 235, 0.1);
-  border: 1px solid rgba(37, 99, 235, 0.3);
+  background: rgba(var(--primary-rgb), 0.1);
+  border: 1px solid rgba(var(--primary-rgb), 0.3);
   border-radius: var(--radius);
   font-size: 0.8rem;
   color: var(--primary);
@@ -444,7 +423,7 @@ label {
   gap: 0.4rem;
   font-size: 0.75rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--primary-ink);
   background: var(--primary);
   text-decoration: none;
   letter-spacing: 0.03em;
@@ -454,7 +433,7 @@ label {
   transition: background 0.2s, opacity 0.2s;
   cursor: pointer;
 }
-.template-link:hover { background: #1d4ed8; opacity: 0.9; }
+.template-link:hover { opacity: 0.9; }
 
 .alert {
   display: flex;
@@ -596,7 +575,7 @@ main   { grid-row: 2; }
 
 .border { border: 1px solid var(--border); }
 .bg-surface { background-color: var(--surface); }
-.bg-primary\/5 { background-color: rgba(37, 99, 235, 0.05); }
+.bg-primary\/5 { background-color: rgba(var(--primary-rgb), 0.05); }
 .bg-green-500\/10 { background-color: rgba(34, 197, 94, 0.1); }
 .bg-red-500\/10 { background-color: rgba(239, 68, 68, 0.1); }
 .text-primary { color: var(--primary); }
@@ -687,16 +666,12 @@ main   { grid-row: 2; }
   /* Nav: hide desktop links and clutter */
   .desktop-links { display: none !important; }
 
-  /* Hide LANCE MODE label and username text from nav bar on mobile
-     - they are accessible inside the MENU drawer */
-  .nav-mode-label { display: none !important; }
   .nav-username   { display: none !important; }
   .nav-logout-btn { display: none !important; }
 
   /* Shrink main page padding */
   main.container { padding-top: 2rem !important; padding-bottom: 2rem !important; }
 
-  /* Home hero font */
 }
 
 @media (min-width: 769px) {

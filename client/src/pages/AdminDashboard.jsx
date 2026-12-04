@@ -14,7 +14,7 @@ const TYPES = ['hospital', 'clinic', 'laboratory', 'insurance', 'individual'];
 
 function RoleBadge({ role }) {
   const colors = {
-    issuer: { bg: 'rgba(37,99,235,0.1)', border: 'rgba(37,99,235,0.25)', color: 'var(--primary)' },
+    issuer: { bg: 'rgba(var(--primary-rgb), 0.1)', border: 'rgba(var(--primary-rgb), 0.25)', color: 'var(--primary)' },
     verifier: { bg: 'rgba(139,92,246,0.1)', border: 'rgba(139,92,246,0.25)', color: '#8b5cf6' },
     dual: { bg: 'rgba(34,197,94,0.1)', border: 'rgba(34,197,94,0.25)', color: '#22c55e' },
   };
@@ -286,7 +286,7 @@ export default function AdminDashboard() {
       <div style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '4rem 1.5rem' }}>
         <div style={{ width: '100%', maxWidth: 440 }}>
           <div style={{ marginBottom: '2rem', textAlign: 'center' }}>
-            <div style={{ width: 48, height: 48, borderRadius: 12, background: 'rgba(37,99,235,0.1)', border: '1px solid rgba(37,99,235,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem' }}>
+            <div style={{ width: 48, height: 48, borderRadius: 12, background: 'rgba(var(--primary-rgb), 0.1)', border: '1px solid rgba(var(--primary-rgb), 0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem' }}>
               <Shield size={22} color="var(--primary)" />
             </div>
             <span style={{ fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.15em', color: 'var(--primary)', textTransform: 'uppercase' }}>FinLance Protocol</span>
@@ -469,7 +469,7 @@ export default function AdminDashboard() {
                         </p>
                       </div>
                       <div style={{ display: 'flex', gap: '0.4rem', flexShrink: 0 }}>
-                        <button onClick={() => editingId === u.username ? setEditingId(null) : startEdit(u)} title="Edit credentials" style={{ padding: '0.4rem 0.6rem', borderRadius: 6, border: '1px solid var(--border)', background: editingId === u.username ? 'rgba(37,99,235,0.1)' : 'transparent', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+                        <button onClick={() => editingId === u.username ? setEditingId(null) : startEdit(u)} title="Edit credentials" style={{ padding: '0.4rem 0.6rem', borderRadius: 6, border: '1px solid var(--border)', background: editingId === u.username ? 'rgba(var(--primary-rgb), 0.1)' : 'transparent', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
                           <Pencil size={13} />
                         </button>
                         <button onClick={() => toggleVerify(u.username, u.adminVerified)} title={u.adminVerified ? 'Remove verification' : 'Mark as verified'} style={{ padding: '0.4rem 0.65rem', borderRadius: 6, border: `1px solid ${u.adminVerified ? 'rgba(239,68,68,0.3)' : 'rgba(34,197,94,0.3)'}`, background: u.adminVerified ? 'rgba(239,68,68,0.07)' : 'rgba(34,197,94,0.07)', color: u.adminVerified ? '#ef4444' : '#22c55e', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.7rem', fontWeight: 700 }}>
@@ -482,7 +482,7 @@ export default function AdminDashboard() {
                     </div>
                     {/* Inline Edit Panel */}
                     {editingId === u.username && (
-                      <div style={{ padding: '1rem', borderTop: '1px solid var(--border)', background: 'rgba(37,99,235,0.03)', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                      <div style={{ padding: '1rem', borderTop: '1px solid var(--border)', background: 'rgba(var(--primary-rgb), 0.03)', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                         <p style={{ fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--primary)' }}>Edit Credentials</p>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem' }}>
                           <div><label style={{ fontSize: '0.72rem' }}>Username</label><input value={editForm.username} onChange={e => setEditForm(f => ({ ...f, username: e.target.value.toLowerCase().replace(/\s/g, '_') }))} /></div>
@@ -958,7 +958,7 @@ export default function AdminDashboard() {
                 const isExpanded = expandedRecord === rec._id;
                 return (
                   <div key={rec._id} style={{ border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '0.875rem 1rem', background: isSelected ? 'rgba(37,99,235,0.05)' : 'var(--bg)', cursor: 'pointer' }}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '0.875rem 1rem', background: isSelected ? 'rgba(var(--primary-rgb), 0.05)' : 'var(--bg)', cursor: 'pointer' }}
                       onClick={() => setExpandedRecord(isExpanded ? null : rec._id)}>
                       <div onClick={e => e.stopPropagation()} style={{ display: 'flex', alignItems: 'center' }}>
                         <input type="checkbox" checked={isSelected} onChange={(e) => {
