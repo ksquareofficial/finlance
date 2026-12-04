@@ -20,10 +20,23 @@ const SCORE_STYLE = (score) => {
 };
 
 const ACTION_CONFIG = {
-  accepted: { color: '#22c55e', bg: 'rgba(34,197,94,0.08)', border: 'rgba(34,197,94,0.3)', label: 'Accept Claim' },
+  accepted: { color: '#22c55e', bg: 'rgba(34,197,94,0.08)', border: 'rgba(34,197,94,0.3)', label: 'Accept Transaction' },
   flagged: { color: '#f59e0b', bg: 'rgba(245,158,11,0.08)', border: 'rgba(245,158,11,0.3)', label: 'Flag for Review' },
-  rejected: { color: '#ef4444', bg: 'rgba(239,68,68,0.08)', border: 'rgba(239,68,68,0.3)', label: 'Reject Claim' },
+  rejected: { color: '#ef4444', bg: 'rgba(239,68,68,0.08)', border: 'rgba(239,68,68,0.3)', label: 'Reject Transaction' },
 };
+
+const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
+
+function formatAmount(amount) {
+  if (amount == null || amount === '' || !Number.isFinite(Number(amount))) return '';
+  return inr.format(Number(amount));
+}
+
+function formatTimestamp(timestamp) {
+  if (!timestamp) return '';
+  const date = new Date(timestamp);
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleString();
+}
 
 function ScoreBadge({ score }) {
   const s = SCORE_STYLE(score);
@@ -171,7 +184,7 @@ export default function VerifierDashboard() {
   const submitDecision = async () => {
     if (!action || !selected) return;
     if ((action === 'flagged' || action === 'rejected') && !reason.trim()) {
-      setSubmitMsg({ type: 'error', text: 'A reason is required for flagging or rejecting a claim.' });
+      setSubmitMsg({ type: 'error', text: 'A reason is required for flagging or rejecting a transaction.' });
       return;
     }
     setSubmitting(true);
@@ -244,7 +257,7 @@ export default function VerifierDashboard() {
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
             <span style={{ fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.12em', color: 'var(--primary)', textTransform: 'uppercase' }}>Anomalies Manager</span>
-            <h1 style={{ fontSize: '1.6rem', fontWeight: 900, letterSpacing: '-0.04em', marginTop: '0.2rem' }}>Claims Risk Queue</h1>
+            <h1 style={{ fontSize: '1.6rem', fontWeight: 900, letterSpacing: '-0.04em', marginTop: '0.2rem' }}>Transaction Risk Queue</h1>
             <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
               Logged in as <strong>{user.username}</strong> - {user.fullName || user.institution || 'Agent'}
             </p>
@@ -366,13 +379,13 @@ export default function VerifierDashboard() {
                     <ScoreBadge score={rec.integrityScore} />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
-                        <p style={{ fontWeight: 700, fontSize: '0.88rem', margin: 0, color: 'var(--text)' }}>{rec.patientName}</p>
+                        <p style={{ fontWeight: 700, fontSize: '0.88rem', margin: 0, color: 'var(--text)' }}>{rec.txId || String(rec._id)}</p>
                         <span style={{ fontSize: '0.55rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.06em', padding: '0.1rem 0.4rem', borderRadius: 99, background: s.bg, color: s.color, border: `1px solid ${s.border}` }}>
                           {s.label}
                         </span>
                       </div>
                       <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', margin: 0, marginTop: '0.15rem' }}>
-                        {rec.recordType} - {rec.issuerInstitution}
+                        {[rec.channel, formatAmount(rec.amount), rec.issuerInstitution].filter(Boolean).join(' · ')}
                       </p>
                       <p style={{ fontSize: '0.65rem', color: 'var(--text-muted)', margin: 0, marginTop: '0.1rem' }}>
                         {rec.flags.length} flag{rec.flags.length !== 1 ? 's' : ''} detected
@@ -398,7 +411,7 @@ export default function VerifierDashboard() {
                         <span style={{ fontSize: '0.48rem', fontWeight: 800, color: s.color, textTransform: 'uppercase', letterSpacing: '0.04em' }}>score</span>
                       </div>
                       <div>
-                        <p style={{ fontWeight: 900, fontSize: '1.05rem', margin: 0 }}>{selected.patientName}</p>
+                        <p style={{ fontWeight: 900, fontSize: '1.05rem', margin: 0 }}>{selected.txId || String(selected._id)}</p>
                         <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: 0, marginTop: '0.15rem' }}>
                           {selected.grade}-grade - {s.label} - {selected.flags.length} fraud signal{selected.flags.length !== 1 ? 's' : ''}
                         </p>
@@ -406,22 +419,14 @@ export default function VerifierDashboard() {
                     </div>
 
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.85rem 1.5rem' }}>
-                      <DetailRow label="Register Number" value={selected.registerNumber} />
-                      <DetailRow label="Date of Birth" value={selected.dob} />
-                      <DetailRow label="Gender" value={selected.gender} />
-                      <DetailRow label="Blood Group" value={selected.bloodGroup} />
-                      <DetailRow label="Record Type" value={selected.recordType} />
-                      <DetailRow label="Consulting Doctor" value={selected.doctorName} />
-                      <DetailRow label="Issue Date" value={selected.issueDate} />
+                      <DetailRow label="From Account" value={selected.fromAccount} />
+                      <DetailRow label="To Account" value={selected.toAccount} />
+                      <DetailRow label="Channel" value={selected.channel} />
+                      <DetailRow label="Amount" value={formatAmount(selected.amount)} />
+                      <DetailRow label="Timestamp" value={formatTimestamp(selected.timestamp || selected.createdAt)} />
                       <DetailRow label="Issuer" value={selected.issuerInstitution} />
-                      {selected.medCosts && (
-                        <DetailRow label="Medical Costs" value={`Rs. ${Number(selected.medCosts).toLocaleString('en-IN')}`} />
-                      )}
-                      {selected.diagnosis && (
-                        <div style={{ gridColumn: '1 / -1' }}>
-                          <DetailRow label="Diagnosis" value={selected.diagnosis} />
-                        </div>
-                      )}
+                      <DetailRow label="Merchant Category" value={selected.merchantCategory} />
+                      <DetailRow label="Device" value={selected.deviceId} />
                       {selected.dataHash && (
                         <div style={{ gridColumn: '1 / -1' }}>
                           <p style={{ fontSize: '0.6rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', margin: 0 }}>Record Hash</p>
@@ -518,7 +523,7 @@ export default function VerifierDashboard() {
         </div>
       )}
 
-      {/* ── Ghost Procedure Filters Tab ── */}
+      {/* ── Fraud Rings Tab ── */}
       {activeTab === 'graph' && (
         <FraudGraph nodes={graphData.nodes} edges={graphData.edges} />
       )}
@@ -528,10 +533,10 @@ export default function VerifierDashboard() {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
             <div>
               <h2 style={{ fontWeight: 900, fontSize: '1.1rem', margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <Ghost size={18} color="#8b5cf6" /> Ghost Procedure Filters
+                <Ghost size={18} color="#8b5cf6" /> Fraud Rings
               </h2>
               <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
-                Statistically improbable billing patterns flagged per patient - duplicate scans, incompatible same-day combos, multi-issuer networks.
+                Review accounts linked to suspicious transfer patterns and coordinated activity.
               </p>
             </div>
             <button className="btn btn-outline" style={{ fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}
@@ -544,7 +549,7 @@ export default function VerifierDashboard() {
           {!ghostLoading && ghostData && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
               {[
-                { label: 'Patients Scanned', value: ghostData.scanned || 0, color: 'var(--primary)' },
+                { label: 'Accounts Scanned', value: ghostData.scanned || 0, color: 'var(--primary)' },
                 { label: 'Flagged Clusters', value: ghostData.clusters?.length || 0, color: '#ef4444' },
                 { label: 'Critical', value: ghostData.clusters?.filter(c => c.riskLevel === 'CRITICAL').length || 0, color: '#ef4444' },
                 { label: 'High Risk', value: ghostData.clusters?.filter(c => c.riskLevel === 'HIGH').length || 0, color: '#f97316' },
@@ -558,13 +563,13 @@ export default function VerifierDashboard() {
           )}
 
           {ghostLoading && (
-            <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)', fontSize: '0.85rem' }}>Scanning patient records for ghost procedure patterns...</div>
+            <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)', fontSize: '0.85rem' }}>Scanning accounts for suspicious transfer patterns...</div>
           )}
 
           {!ghostLoading && ghostData?.clusters?.length === 0 && (
             <div style={{ padding: '3rem', textAlign: 'center', border: '2px dashed var(--border)', borderRadius: 12 }}>
               <Ghost size={32} color="var(--text-muted)" style={{ marginBottom: '0.75rem' }} />
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>No suspicious patterns detected. All patient records appear statistically normal.</p>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>No account clusters met the fraud ring detection criteria.</p>
             </div>
           )}
 
@@ -581,7 +586,7 @@ export default function VerifierDashboard() {
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                      <p style={{ fontWeight: 800, fontSize: '0.95rem', margin: 0, color: 'var(--text)' }}>{cluster.accountId || cluster.patientName || 'Unknown Account'}</p>
+                      <p style={{ fontWeight: 800, fontSize: '0.95rem', margin: 0, color: 'var(--text)' }}>{cluster.accountId || 'Unknown Account'}</p>
                       <span style={{ fontSize: '0.6rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.08em', padding: '0.15rem 0.5rem', borderRadius: 99, background: rc.color, color: '#fff' }}>{cluster.riskLevel}</span>
                       <span style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-muted)', background: 'var(--surface)', padding: '0.15rem 0.5rem', borderRadius: 99, border: '1px solid var(--border)' }}>{(cluster.flags || []).length} flag{(cluster.flags || []).length !== 1 ? 's' : ''}</span>
                     </div>
@@ -619,16 +624,16 @@ export default function VerifierDashboard() {
 
                     {/* Record timeline */}
                     <div>
-                      <p style={{ fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', marginBottom: '0.6rem' }}>Record Timeline</p>
+                      <p style={{ fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', marginBottom: '0.6rem' }}>Transaction Timeline</p>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '0.5rem' }}>
                         {cluster.records.map((r, ri) => (
                           <div key={ri} style={{ padding: '0.7rem 0.9rem', borderRadius: 8, background: 'var(--bg)', border: '1px solid var(--border)' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.3rem' }}>
-                              <span style={{ fontSize: '0.7rem', fontWeight: 800 }}>{r.recordType}</span>
-                              <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>{r.issueDate}</span>
+                              <span style={{ fontSize: '0.7rem', fontWeight: 800 }}>{r.channel || r.txId || 'Transfer'}</span>
+                              <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>{formatTimestamp(r.timestamp)}</span>
                             </div>
-                            <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', margin: 0 }}>@{r.issuerUsername} · {r.doctorName}</p>
-                            {r.medCosts && <p style={{ fontSize: '0.7rem', color: 'var(--primary)', margin: 0, marginTop: '0.2rem', fontWeight: 700 }}>₹{Number(r.medCosts).toLocaleString('en-IN')}</p>}
+                            <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', margin: 0 }}>{[r.txId, r.toAccount && `To ${r.toAccount}`].filter(Boolean).join(' · ')}</p>
+                            {r.amount != null && <p style={{ fontSize: '0.7rem', color: 'var(--primary)', margin: 0, marginTop: '0.2rem', fontWeight: 700 }}>{formatAmount(r.amount)}</p>}
                           </div>
                         ))}
                       </div>
@@ -657,7 +662,7 @@ export default function VerifierDashboard() {
                 <Zap size={18} color="#22c55e" /> Express Approval Queue
               </h2>
               <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
-                Records with 95+ Integrity Score and within-percentile billing - pre-qualified for automatic payout.
+                Transactions with an Integrity Score of 95 or higher that meet the amount criteria for fast-track review.
               </p>
             </div>
             <button className="btn btn-outline" style={{ fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}
@@ -717,16 +722,15 @@ export default function VerifierDashboard() {
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                      <p style={{ fontWeight: 800, fontSize: '0.95rem', margin: 0, color: 'var(--text)' }}>{rec.patientName}</p>
+                      <p style={{ fontWeight: 800, fontSize: '0.95rem', margin: 0, color: 'var(--text)' }}>{rec.txId || String(rec._id)}</p>
                       <span style={{ fontSize: '0.6rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.08em', padding: '0.15rem 0.5rem', borderRadius: 99, background: ts.color, color: '#fff' }}>{ts.label}</span>
                       {rec.flagCount === 0 && (
                         <span style={{ fontSize: '0.6rem', fontWeight: 700, color: '#22c55e', background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.25)', padding: '0.15rem 0.5rem', borderRadius: 99 }}>Zero Flags</span>
                       )}
                     </div>
                     <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', margin: 0, marginTop: '0.15rem' }}>
-                      Reg #{rec.registerNumber} · {rec.recordType} · {rec.issuerInstitution}
-                      {rec.medCosts ? ` · ₹${Number(rec.medCosts).toLocaleString('en-IN')}` : ''}
-                      {rec.billingRatio !== null ? ` (${rec.billingRatio}× avg)` : ''}
+                      {[rec.channel, formatAmount(rec.amount), rec.issuerInstitution].filter(Boolean).join(' · ')}
+                      {rec.billingRatio != null ? ` (${rec.billingRatio}× avg)` : ''}
                     </p>
                   </div>
                   <ChevronDown size={16} color="var(--text-muted)" style={{ flexShrink: 0, transform: isExpanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
@@ -752,24 +756,18 @@ export default function VerifierDashboard() {
                     {/* Record fields grid */}
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '0.75rem 1.5rem' }}>
                       {[
-                        ['Patient', rec.patientName],
-                        ['Reg Number', rec.registerNumber],
-                        ['Record Type', rec.recordType],
-                        ['Issue Date', rec.issueDate],
+                        ['From Account', rec.fromAccount],
+                        ['To Account', rec.toAccount],
+                        ['Channel', rec.channel],
+                        ['Timestamp', formatTimestamp(rec.timestamp || rec.createdAt)],
                         ['Issuer', rec.issuerInstitution],
-                        ['Medical Costs', rec.medCosts ? `₹${Number(rec.medCosts).toLocaleString('en-IN')}` : '-'],
+                        ['Amount', formatAmount(rec.amount)],
                       ].map(([label, val]) => (
                         <div key={label}>
                           <p style={{ fontSize: '0.6rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', margin: 0 }}>{label}</p>
                           <p style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text)', margin: 0, marginTop: '0.15rem' }}>{val || '-'}</p>
                         </div>
                       ))}
-                      {rec.diagnosis && (
-                        <div style={{ gridColumn: '1 / -1' }}>
-                          <p style={{ fontSize: '0.6rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', margin: 0 }}>Diagnosis</p>
-                          <p style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text)', margin: 0, marginTop: '0.15rem' }}>{rec.diagnosis}</p>
-                        </div>
-                      )}
                     </div>
 
                     {/* Hash + copy action */}
@@ -786,10 +784,10 @@ export default function VerifierDashboard() {
                     {/* Approve action strip */}
                     <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', paddingTop: '0.25rem', borderTop: '1px solid var(--border)' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.55rem 1rem', borderRadius: 7, background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.3)', color: '#22c55e', fontSize: '0.78rem', fontWeight: 800 }}>
-                        <CheckCircle2 size={14} /> AUTO-APPROVED · Score {rec.integrityScore}/100
+                        <CheckCircle2 size={14} /> EXPRESS ELIGIBLE · Score {rec.integrityScore}/100
                       </div>
                       <div style={{ flex: 1, display: 'flex', alignItems: 'center' }}>
-                        <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', margin: 0 }}>This record has passed all FinLance integrity checks and qualifies for immediate payout processing.</p>
+                        <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', margin: 0 }}>This transaction meets the criteria for Express Approval.</p>
                       </div>
                     </div>
 
