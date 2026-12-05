@@ -141,6 +141,9 @@ router.put('/update-user', async (req, res) => {
         const db = getDB();
         const { originalUsername, username, fullName, role, type, institution, newPassword } = req.body;
         if (!originalUsername) return res.status(400).json({ error: 'originalUsername is required.' });
+        if (newPassword && newPassword.length < 6) {
+            return res.status(400).json({ error: 'New password must be at least 6 characters.' });
+        }
 
         const target = await db.collection('users').findOne({ username: originalUsername });
         if (!target || target.isMasterAdmin) return res.status(404).json({ error: 'User not found.' });

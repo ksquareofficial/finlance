@@ -9,6 +9,7 @@ const SYSTEM_ROLES = [
   { value: 'issuer', label: 'Issuer - can issue and create records' },
   { value: 'verifier', label: 'Verifier - can verify records only' },
   { value: 'dual', label: 'Dual - can both issue and verify' },
+  { value: 'customer', label: 'Customer' },
 ];
 const TYPES = ['bank', 'gateway', 'merchant', 'individual'];
 
@@ -250,6 +251,10 @@ export default function AdminDashboard() {
 
   const saveEdit = async () => {
     setEditStatus('');
+    if (editForm.newPassword && editForm.newPassword.length < 6) {
+      setEditStatus('New password must be at least 6 characters.');
+      return;
+    }
     try {
       const res = await fetch(`${API}/update-user`, {
         method: 'PUT', headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
@@ -494,13 +499,15 @@ export default function AdminDashboard() {
                           <div><label style={{ fontSize: '0.72rem' }}>Full Name</label><input value={editForm.fullName} onChange={e => setEditForm(f => ({ ...f, fullName: e.target.value }))} /></div>
                           <div>
                             <label style={{ fontSize: '0.72rem' }}>System Role</label>
-                            <select value={editForm.role} onChange={e => setEditForm(f => ({ ...f, role: e.target.value }))}>
+                            <select value={editForm.role || ''} onChange={e => setEditForm(f => ({ ...f, role: e.target.value }))}>
+                              {!SYSTEM_ROLES.some(r => r.value === editForm.role) && <option value={editForm.role || ''}>{editForm.role || 'Unspecified'}</option>}
                               {SYSTEM_ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
                             </select>
                           </div>
                           <div>
                             <label style={{ fontSize: '0.72rem' }}>Entity Type</label>
-                            <select value={editForm.type} onChange={e => setEditForm(f => ({ ...f, type: e.target.value }))}>
+                            <select value={editForm.type || ''} onChange={e => setEditForm(f => ({ ...f, type: e.target.value }))}>
+                              {!TYPES.includes(editForm.type) && <option value={editForm.type || ''}>{editForm.type || 'Unspecified'}</option>}
                               {TYPES.map(t => <option key={t} value={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</option>)}
                             </select>
                           </div>

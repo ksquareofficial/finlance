@@ -31,3 +31,4 @@ All updates, modifications, and commits pushed to `github.com/ksquareofficial/fi
 | 25 | 2026-12-05 | 05:50 IST | Exclude asset requests from the SPA fallback and recover stale lazy-loaded routes with a bounded reload. | Vercel configs, client entry, changelog.md | This commit |
 
 | 26 | 2026-12-05 | Session update | Correct admin sign-in counts, financial account labels, action error handling, deletion counts and mobile Risk Queue navigation. Build and server tests passed. Full UI audit remains pending. | Client and server | This commit |
+| 27 | 2026-12-05 | Session update | Correct profile editing and admin account editor values, preserve profile activity and reject short replacement passwords. | Client, server and changelog.md | This commit |

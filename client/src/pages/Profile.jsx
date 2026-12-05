@@ -33,11 +33,11 @@ export default function Profile() {
 
   const [formData, setFormData] = useState({
     username: username,
-    fullName: '',
-    role: 'issuer',
-    type: 'individual',
-    institution: '',
-    email: ''
+    fullName: authUser?.fullName || '',
+    role: authUser?.role || 'issuer',
+    type: authUser?.type || 'individual',
+    institution: authUser?.institution || '',
+    email: authUser?.email || ''
   });
 
   const fetchProfile = useCallback(async (currentUsername) => {
@@ -58,7 +58,7 @@ export default function Profile() {
         role: data.user.role,
         type: data.user.type,
         institution: data.user.institution || '',
-        email: data.user.email
+        email: data.user.email || ''
       });
     } catch (err) {
       console.error(err);
@@ -87,7 +87,6 @@ export default function Profile() {
         // Sync AuthContext so Navbar + profile stay in sync
         login(data.user, data.token);
         setProfile(data.user);
-        setHistory([]);
         setIsEditing(false);
       } else {
         alert(data.error || 'Setup failed');
@@ -141,11 +140,11 @@ export default function Profile() {
           <form onSubmit={handleSetup} className="space-y-6">
             <div className="form-group">
               <div className="form-full">
-                <label>Institution / Clinic Name</label>
+                <label>Institution</label>
                 <input
                   value={formData.institution}
                   onChange={(e) => setFormData({ ...formData, institution: e.target.value })}
-                  placeholder="City General Hospital, Apollo Clinic..."
+                  placeholder="Your institution"
                 />
               </div>
               <div className="form-full">
@@ -153,7 +152,7 @@ export default function Profile() {
                 <input
                   value={formData.fullName}
                   onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                  placeholder="Dr. Jane Doe / City Hospital" required
+                  placeholder="Your full name" required
                 />
               </div>
               <div>
@@ -171,15 +170,16 @@ export default function Profile() {
                   type="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  placeholder="jane@hospital.com" required
+                  placeholder="name@example.com"
                 />
               </div>
               <div>
                 <label>Role</label>
-                <select value={formData.role} onChange={(e) => setFormData({ ...formData, role: e.target.value })}>
-                  <option value="issuer">Issuer (Provider)</option>
-                  <option value="verifier">Verifier (Insurer)</option>
-                  <option value="both">Dual-Role</option>
+                <select value={formData.role} disabled>
+                  <option value="issuer">Issuer</option>
+                  <option value="verifier">Verifier</option>
+                  <option value="dual">Dual</option>
+                  <option value="customer">Customer</option>
                 </select>
               </div>
               <div>
@@ -187,10 +187,14 @@ export default function Profile() {
                 <select value={formData.type} onChange={(e) => setFormData({ ...formData, type: e.target.value })}>
                   <option value="individual">Individual</option>
                   <option value="organization">Organization</option>
+                  <option value="bank">Bank</option>
+                  <option value="gateway">Gateway</option>
+                  <option value="merchant">Merchant</option>
+                  {formData.type && !['individual', 'organization', 'bank', 'gateway', 'merchant'].includes(formData.type) && <option value={formData.type}>{formData.type}</option>}
                 </select>
               </div>
             </div>
-            <button className="btn w-full py-4 mt-4">Initialize Profile</button>
+            <button className="btn w-full py-4 mt-4">Save Profile</button>
           </form>
         </div>
       </div>
