@@ -10,7 +10,7 @@ const SYSTEM_ROLES = [
   { value: 'verifier', label: 'Verifier - can verify records only' },
   { value: 'dual', label: 'Dual - can both issue and verify' },
 ];
-const TYPES = ['hospital', 'clinic', 'laboratory', 'insurance', 'individual'];
+const TYPES = ['bank', 'gateway', 'merchant', 'individual'];
 
 function RoleBadge({ role }) {
   const colors = {
@@ -57,7 +57,7 @@ export default function AdminDashboard() {
   const [users, setUsers] = useState([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
-  const [createForm, setCreateForm] = useState({ username: '', fullName: '', role: 'issuer', type: 'hospital', institution: '', password: '' });
+  const [createForm, setCreateForm] = useState({ username: '', fullName: '', role: 'issuer', type: 'bank', institution: '', password: '' });
   const [createStatus, setCreateStatus] = useState({ type: '', msg: '' });
   const [actionMsg, setActionMsg] = useState('');
   const [editingId, setEditingId] = useState(null);
@@ -106,6 +106,7 @@ export default function AdminDashboard() {
         headers: getAuthHeaders(),
       });
       const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
       setAnalytics(data);
     } catch { setAnalytics(null); }
     finally { setAnalyticsLoading(false); }
@@ -175,12 +176,14 @@ export default function AdminDashboard() {
     if (!selectedRecords.size) return;
     try {
       const ids = Array.from(selectedRecords);
-      await fetch(`${API}/records/delete`, {
+      const res = await fetch(`${API}/records/delete`, {
         method: 'POST',
         headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ ids }),
       });
-      toast(`${selectedRecords.size} records deleted.`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      toast(data.message);
       setSelectedRecords(new Set());
       setExpandedRecord(null);
       setShowConfirmDelete(false);
@@ -234,7 +237,7 @@ export default function AdminDashboard() {
       const data = await res.json();
       if (!res.ok) { setCreateStatus({ type: 'error', msg: data.error }); return; }
       setCreateStatus({ type: 'success', msg: `Account created. Username: ${createForm.username} - share the password you set with the user.` });
-      setCreateForm({ username: '', fullName: '', role: 'issuer', type: 'hospital', institution: '', password: '' });
+      setCreateForm({ username: '', fullName: '', role: 'issuer', type: 'bank', institution: '', password: '' });
       fetchUsers(adminUser.username);
     } catch { setCreateStatus({ type: 'error', msg: 'Server error.' }); }
   };
@@ -262,22 +265,24 @@ export default function AdminDashboard() {
 
   const toggleVerify = async (username, current) => {
     try {
-      await fetch(`${API}/verify-user`, {
+      const res = await fetch(`${API}/verify-user`, {
         method: 'POST', headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ username, verified: !current }),
       });
+      if (!res.ok) throw new Error((await res.json()).error);
       toast(`${username} ${!current ? 'marked as verified' : 'unverified'}.`);
       fetchUsers();
-    } catch { /* ignore */ }
+    } catch (err) { toast(err.message || 'Request failed.'); }
   };
 
   const deleteUser = async (username) => {
     if (!window.confirm(`Remove "${username}"? This cannot be undone.`)) return;
     try {
-      await fetch(`${API}/user/${username}`, { method: 'DELETE', headers: getAuthHeaders() });
+      const res = await fetch(`${API}/user/${encodeURIComponent(username)}`, { method: 'DELETE', headers: getAuthHeaders() });
+      if (!res.ok) throw new Error((await res.json()).error);
       toast(`${username} removed.`);
       fetchUsers();
-    } catch { /* ignore */ }
+    } catch (err) { toast(err.message || 'Request failed.'); }
   };
 
   /* ── Login Screen ── */
@@ -367,7 +372,7 @@ export default function AdminDashboard() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
             {[
               { label: 'Total Accounts', value: users.length },
-              { label: 'Active', value: users.filter(u => u.activationDate).length },
+              { label: 'Signed in at least once', value: users.filter(u => u.activationDate).length },
               { label: 'Admin Verified', value: users.filter(u => u.adminVerified).length },
               { label: 'Pending', value: users.filter(u => !u.adminVerified).length },
             ].map(s => (
@@ -393,12 +398,12 @@ export default function AdminDashboard() {
                     <input
                       value={createForm.username}
                       onChange={e => setCreateForm(f => ({ ...f, username: e.target.value.toLowerCase().replace(/\s/g, '_') }))}
-                      placeholder="e.g. dr_krishna" required
+                      placeholder="e.g. risk_analyst" required
                     />
                   </div>
                   <div>
                     <label>Full Name</label>
-                    <input value={createForm.fullName} onChange={e => setCreateForm(f => ({ ...f, fullName: e.target.value }))} placeholder="Dr. Krish" required />
+                    <input value={createForm.fullName} onChange={e => setCreateForm(f => ({ ...f, fullName: e.target.value }))} placeholder="Kavin Arul" required />
                   </div>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
@@ -417,7 +422,7 @@ export default function AdminDashboard() {
                 </div>
                 <div>
                   <label>Institution / Company <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>(defaults to your institution)</span></label>
-                  <input value={createForm.institution} onChange={e => setCreateForm(f => ({ ...f, institution: e.target.value }))} placeholder={adminUser?.institution || 'City General Hospital'} />
+                  <input value={createForm.institution} onChange={e => setCreateForm(f => ({ ...f, institution: e.target.value }))} placeholder={adminUser?.institution || 'FinLance Risk Ops'} />
                 </div>
                 <div>
                   <label>Initial Password <span style={{ color: '#ef4444', fontWeight: 700 }}>*</span></label>
@@ -464,7 +469,7 @@ export default function AdminDashboard() {
                           <StatusBadge verified={u.adminVerified} activationDate={u.activationDate} />
                         </div>
                         <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
-                          @{u.username} · {u.institution || u.type}
+                          {['@' + u.username, u.institution || u.type].filter(Boolean).join(' · ')}
                           {u.activationDate ? ` · Activated ${fmtDate(u.activationDate)}` : ` · Created ${fmtDate(u.doj)}`}
                         </p>
                       </div>

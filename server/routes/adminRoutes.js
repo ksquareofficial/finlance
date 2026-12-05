@@ -55,7 +55,6 @@ router.get('/users', async (req, res) => {
         const users = await db.collection('users')
             .find({ isMasterAdmin: { $ne: true } })
             .sort({ doj: -1 })
-            .limit(200)
             .toArray();
 
         const safeUsers = users.map(({ passwordHash, otp, otpExpiry, ...u }) => u);
@@ -186,8 +185,8 @@ router.post('/records/delete', async (req, res) => {
         if (!ids || !Array.isArray(ids)) return res.status(400).json({ error: 'Array of ids required.' });
 
         const db = getDB();
-        await db.collection('transactions').deleteMany({ _id: { $in: ids } });
-        res.json({ message: `${ids.length} record(s) deleted successfully.` });
+        const result = await db.collection('transactions').deleteMany({ _id: { $in: ids } });
+        res.json({ message: `${result.deletedCount} record(s) deleted successfully.` });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }

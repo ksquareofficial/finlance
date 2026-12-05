@@ -37,7 +37,7 @@ router.post('/login', async (req, res) => {
         }
 
         // Stamp activation date on first login for managed users
-        if (user.createdBy && !user.activationDate) {
+        if (!user.activationDate) {
             const now = new Date().toISOString();
             await db.collection('users').updateOne(
                 { username },
@@ -70,15 +70,6 @@ router.get('/:username', requireAuth, async (req, res) => {
         const db = getDB();
         const user = await db.collection('users').findOne({ username: req.params.username });
         if (!user) return res.status(404).json({ error: 'User not found.' });
-
-        if (user.createdBy && !user.activationDate) {
-            const now = new Date().toISOString();
-            await db.collection('users').updateOne(
-                { username: req.params.username },
-                { $set: { activationDate: now } }
-            );
-            user.activationDate = now;
-        }
 
         const history = await db.collection('actions')
             .find({ username: req.params.username })

@@ -76,7 +76,7 @@ export default function Navbar() {
           <Link to="/batch" onClick={toggleMenu} className="nav-link" style={{ fontSize: '1.25rem', fontWeight: 700, color: location.pathname === '/batch' ? 'var(--primary)' : 'var(--text)' }}>BATCH</Link>
           <Link to="/audit" onClick={toggleMenu} className="nav-link" style={{ fontSize: '1.25rem', fontWeight: 700, color: location.pathname === '/audit' ? 'var(--primary)' : 'var(--text)' }}>AUDIT</Link>
           {(user?.isMasterAdmin || (user?.adminVerified && ['verifier', 'dual'].includes(user.role))) && <Link className="nav-link" onClick={toggleMenu} to="/users">USERS</Link>}
-          {user && ['verifier', 'dual'].includes(user.role) && (
+          {user && (user.isMasterAdmin || ['verifier', 'dual'].includes(user.role)) && (
             <Link to="/risk-queue" onClick={toggleMenu} className="nav-link" style={{ fontSize: '1.25rem', fontWeight: 700, color: location.pathname === '/risk-queue' ? 'var(--primary)' : 'var(--text)' }}>RISK QUEUE</Link>
           )}
 

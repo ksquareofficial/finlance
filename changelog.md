@@ -29,3 +29,5 @@ All updates, modifications, and commits pushed to `github.com/ksquareofficial/fi
 | 23 | 2026-12-05 | 05:36 IST | Link sample senders and recipients to customer or merchant profiles, including incoming activity and replay participants. | Client and server | This commit |
 | 24 | 2026-12-05 | 05:43 IST | Use Tamil display names for demo customers, merchants and review staff, including existing seeded profiles. | Server seed files and changelog.md | This commit |
 | 25 | 2026-12-05 | 05:50 IST | Exclude asset requests from the SPA fallback and recover stale lazy-loaded routes with a bounded reload. | Vercel configs, client entry, changelog.md | This commit |
+
+| 26 | 2026-12-05 | Session update | Correct admin sign-in counts, financial account labels, action error handling, deletion counts and mobile Risk Queue navigation. Build and server tests passed. Full UI audit remains pending. | Client and server | This commit |
