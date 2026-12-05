@@ -22,6 +22,7 @@ const cors = require('cors');
 const multer = require('multer');
 const sharp = require('sharp');
 const bcrypt = require('bcryptjs');
+const { seedSampleParticipants } = require('./sampleParticipants');
 
 const { connectToDB, getDB } = require('./db');
 const { computeRiskScore } = require('./fraud');
@@ -442,6 +443,7 @@ app.listen(PORT, async () => {
         await connectToDB();
         await seedMasterAdmin();
         await seedCustomerActivity(getDB());
+        await seedSampleParticipants(getDB());
     } catch (e) {
         console.error('Initial DB connection failed:', e.message);
     }

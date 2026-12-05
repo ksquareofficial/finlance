@@ -27,10 +27,10 @@ router.get('/customer-activity', requireRole(['verifier', 'dual']), async (req, 
     }
     const customers = await db.collection('users').find({ role: 'customer' }).toArray();
     const accounts = await Promise.all(customers.map(async ({ username, fullName, accountId, demo }) => {
-        const rows = accountId ? await db.collection('transactions').find({ fromAccount: accountId })
+        const rows = accountId ? await db.collection('transactions').find({ $or: [{ fromAccount: accountId }, { toAccount: accountId }] })
             .sort({ timestamp: -1 }).limit(30).toArray() : [];
-        const transactions = rows.reverse().map(({ txId, timestamp, amount, riskScore, riskReasons }) =>
-            ({ txId, timestamp, amount, score: riskScore ?? null, reasons: riskReasons || [] }));
+        const transactions = rows.reverse().map(({ txId, timestamp, amount, riskScore, riskReasons, fromAccount, toAccount }) =>
+            ({ txId, timestamp, amount, fromAccount, toAccount, score: riskScore ?? null, reasons: riskReasons || [] }));
         return { username, fullName, accountId, demo, transactions };
     }));
     res.json({ accounts });

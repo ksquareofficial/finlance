@@ -12,7 +12,7 @@ function status(tx) {
 function Timeline({ account }) {
   const rows = account.transactions;
   const [selected, select] = useState(rows.length - 1);
-  if (!rows.length) return <p>No outgoing transactions yet.</p>;
+  if (!rows.length) return <p>No transactions yet.</p>;
   const max = Math.max(1, ...rows.map(tx => tx.amount));
   const start = Date.parse(rows[0].timestamp);
   const span = Date.parse(rows.at(-1).timestamp) - start;
@@ -27,7 +27,7 @@ function Timeline({ account }) {
   }).join(' ');
   const tx = rows[selected];
   return <section className="card">
-    <h2>{account.fullName} · outgoing activity</h2>
+    <h2>{account.fullName} · transaction activity</h2>
     <p>Amount over time · dashed line shows the mean of earlier payments in this view.</p>
     <svg viewBox="0 0 600 155" width="100%" role="group" aria-label="Transaction amounts over time">
       <polyline points={baseline} fill="none" stroke="#a7bbc8" strokeDasharray="5 4" />
@@ -40,6 +40,7 @@ function Timeline({ account }) {
     <label>Inspect transaction<select value={selected} onChange={e => select(Number(e.target.value))}>
       {rows.map((t,i) => <option value={i} key={t.txId}>{new Date(t.timestamp).toLocaleDateString()} · {money(t.amount)} · {status(t)}</option>)}
     </select></label>
+    <p>{tx.fromAccount} → {tx.toAccount}</p>
     <p>{tx.txId} · {status(tx)} · Integrity Index {tx.score ?? 'unavailable'}</p>
     {tx.reasons.map(reason => <p key={reason}>{reason}</p>)}
   </section>;

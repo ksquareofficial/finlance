@@ -2,12 +2,12 @@ const { computeRiskScore } = require('./fraud');
 
 async function replayScenario() {
     const stream = [
-        [0, 'Buyer 1', 'Shop', 650, false],
-        [1, 'A', 'B', 2400, true],
-        [2, 'Buyer 2', 'Shop', 720, false],
-        [3, 'B', 'C', 2300, true],
-        [4, 'Buyer 3', 'Shop', 500, false],
-        [6, 'C', 'A', 2250, true],
+        [0, 'ACC-1001', 'MERCH-RETAIL-01', 650, false],
+        [1, 'ACC-LOOP-A', 'ACC-LOOP-B', 2400, true],
+        [2, 'ACC-1002', 'MERCH-RETAIL-01', 720, false],
+        [3, 'ACC-LOOP-B', 'ACC-LOOP-C', 2300, true],
+        [4, 'ACC-101', 'MERCH-RETAIL-01', 500, false],
+        [6, 'ACC-LOOP-C', 'ACC-LOOP-A', 2250, true],
     ];
     const history = [];
     const events = [];

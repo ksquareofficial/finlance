@@ -1,4 +1,5 @@
 const bcrypt = require('bcryptjs');
+const { seedSampleParticipants } = require('./sampleParticipants');
 const crypto = require('crypto');
 const { connectToDB, getDB } = require('./db');
 const { computeRiskScore } = require('./fraud');
@@ -23,6 +24,8 @@ async function seed() {
         const exists = await db.collection('users').findOne({ username: u.username });
         if (!exists) await db.collection('users').insertOne(u);
     }
+
+    await seedSampleParticipants(db);
 
     const profiles = [
         { accountId: 'ACC-1001', avgAmount: 1500, txCount: 12, knownDevices: ['DEV-HOME-1'], knownIps: ['10.0.0.12'], trustOffset: 0 },
