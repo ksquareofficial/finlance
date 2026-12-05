@@ -27,3 +27,4 @@ All updates, modifications, and commits pushed to `github.com/ksquareofficial/fi
 | 21 | 2026-12-05 | 05:03 IST | Correct audit transaction and invoice results, score guidance, Mint error handling and bulk input validation. | VerificationPage.jsx, changelog.md | This commit |
 | 22 | 2026-12-05 | 05:25 IST | Add queue-to-map case timelines and a labeled, stepwise fraud replay with measured alert metrics. | Client and server | This commit |
 | 23 | 2026-12-05 | 05:36 IST | Link sample senders and recipients to customer or merchant profiles, including incoming activity and replay participants. | Client and server | This commit |
+| 24 | 2026-12-05 | 05:43 IST | Use Tamil display names for demo customers, merchants and review staff, including existing seeded profiles. | Server seed files and changelog.md | This commit |

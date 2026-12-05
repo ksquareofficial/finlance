@@ -16,8 +16,8 @@ async function seed() {
 
     const users = [
         { username: 'gateway_upi', fullName: 'FinPay Gateway', role: 'issuer', type: 'gateway', institution: 'FinPay India', email: 'gateway@finlance.local', emailVerified: true, adminVerified: true, passwordHash: passHash, doj: new Date().toISOString() },
-        { username: 'investigator_1', fullName: 'Aarav Nair (Risk Ops)', role: 'verifier', type: 'bank', institution: 'FinLance Risk Ops', email: 'ops@finlance.local', emailVerified: true, adminVerified: true, passwordHash: passHash, doj: new Date().toISOString() },
-        { username: 'dual_auditor', fullName: 'Priya Menon (Compliance)', role: 'dual', type: 'bank', institution: 'Apex Bank Compliance', email: 'audit@finlance.local', emailVerified: true, adminVerified: true, passwordHash: passHash, doj: new Date().toISOString() },
+        { username: 'investigator_1', fullName: 'Arulmozhi Velan (Risk Ops)', role: 'verifier', type: 'bank', institution: 'FinLance Risk Ops', email: 'ops@finlance.local', emailVerified: true, adminVerified: true, passwordHash: passHash, doj: new Date().toISOString() },
+        { username: 'dual_auditor', fullName: 'Kavitha Selvam (Compliance)', role: 'dual', type: 'bank', institution: 'Apex Bank Compliance', email: 'audit@finlance.local', emailVerified: true, adminVerified: true, passwordHash: passHash, doj: new Date().toISOString() },
     ];
 
     for (const u of users) {

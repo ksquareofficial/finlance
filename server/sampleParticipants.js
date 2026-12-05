@@ -1,23 +1,36 @@
 const sampleNames = {
-    'ACC-1001': 'Isha Menon',
-    'ACC-1002': 'Kabir Shah',
-    'ACC-101': 'Anika Roy',
-    'MULE-204': 'Dev Raman',
-    'MULE-205': 'Tara Sen',
-    'ACC-LOOP-A': 'Nila Das',
-    'ACC-LOOP-B': 'Ravi Iyer',
-    'ACC-LOOP-C': 'Maya Sethi',
-    'MERCH-RETAIL-01': 'Mint Street Retail',
-    'MERCH-FOOD-04': 'Cedar Kitchen',
-    'MERCH-889': 'Harbor Trading',
-    'DEMO-MEERA-SHOP': 'Lakeview Groceries',
-    'DEMO-ARJUN-SHOP': 'Park Road Market',
+    'ACC-1001': ['Isha Menon', 'Kayalvizhi Selvan'],
+    'ACC-1002': ['Kabir Shah', 'Kavin Arul'],
+    'ACC-101': ['Anika Roy', 'Thenmozhi Mani'],
+    'MULE-204': ['Dev Raman', 'Senthil Kumaran'],
+    'MULE-205': ['Tara Sen', 'Tamilarasi Velan'],
+    'ACC-LOOP-A': ['Nila Das', 'Nila Murugan'],
+    'ACC-LOOP-B': ['Ravi Iyer', 'Vetri Maran'],
+    'ACC-LOOP-C': ['Maya Sethi', 'Malar Kannan'],
+    'MERCH-RETAIL-01': ['Mint Street Retail', 'Mullai Angadi'],
+    'MERCH-FOOD-04': ['Cedar Kitchen', 'Marudham Unavagam'],
+    'MERCH-889': ['Harbor Trading', 'Kaveri Vanigam'],
+    'DEMO-MEERA-SHOP': ['Lakeview Groceries', 'Kurinji Maligai'],
+    'DEMO-ARJUN-SHOP': ['Park Road Market', 'Vaigai Sandhai'],
 };
 
 async function seedSampleParticipants(db) {
     const users = db.collection('users');
-    for (const [accountId, fullName] of Object.entries(sampleNames)) {
-        if (await users.findOne({ accountId })) continue;
+    const operators = [
+        ['investigator_1', 'ops@finlance.local', 'Aarav Nair (Risk Ops)', 'Arulmozhi Velan (Risk Ops)'],
+        ['dual_auditor', 'audit@finlance.local', 'Priya Menon (Compliance)', 'Kavitha Selvam (Compliance)'],
+    ];
+    for (const [username, email, previousName, fullName] of operators) {
+        await users.updateOne({ username, email, fullName: previousName }, { $set: { fullName } });
+    }
+    for (const [accountId, [previousName, fullName]] of Object.entries(sampleNames)) {
+        const existing = await users.findOne({ accountId });
+        if (existing) {
+            if (existing.demo && existing.fullName === previousName) {
+                await users.updateOne({ accountId, demo: true, fullName: previousName }, { $set: { fullName } });
+            }
+            continue;
+        }
         const base = 'sample_' + accountId.toLowerCase().replaceAll('-', '_');
         let username = base;
         let suffix = 1;

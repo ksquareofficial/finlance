@@ -413,10 +413,10 @@ async function seedMasterAdmin() {
 
 async function seedCustomerActivity(db) {
     const customers = [
-        { username: 'demo_meera', fullName: 'Meera Rao', accountId: 'DEMO-MEERA', amounts: [420, 460, 400, 450, 5200] },
-        { username: 'demo_arjun', fullName: 'Arjun Das', accountId: 'DEMO-ARJUN', amounts: [900, 950, 12400, 875, 910] },
+        { username: 'demo_meera', previousName: 'Meera Rao', fullName: 'Meera Ilango', accountId: 'DEMO-MEERA', amounts: [420, 460, 400, 450, 5200] },
+        { username: 'demo_arjun', previousName: 'Arjun Das', fullName: 'Arjun Thamizhselvan', accountId: 'DEMO-ARJUN', amounts: [900, 950, 12400, 875, 910] },
     ];
-    for (const { amounts, ...identity } of customers) {
+    for (const { amounts, previousName, ...identity } of customers) {
         let user = await db.collection('users').findOne({ username: identity.username });
         if (!user) {
             user = { ...identity, role: 'customer', demo: true, doj: new Date().toISOString(),
@@ -424,6 +424,10 @@ async function seedCustomerActivity(db) {
             await db.collection('users').insertOne(user);
         }
         if (!user.demo || user.accountId !== identity.accountId) continue;
+        if (user.fullName === previousName) {
+            await db.collection('users').updateOne({ username: identity.username, accountId: identity.accountId, demo: true, fullName: previousName },
+                { $set: { fullName: identity.fullName } });
+        }
         for (const [index, amount] of amounts.entries()) {
             const date = new Date(user.doj);
             date.setUTCDate(date.getUTCDate() - amounts.length + index);
