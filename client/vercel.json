@@ -3,6 +3,6 @@
   "buildCommand": "npm run build",
   "rewrites": [
     { "source": "/api/(.*)", "destination": "https://finlance.onrender.com/api/$1" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!assets/|api/).*)", "destination": "/index.html" }
   ]
 }
